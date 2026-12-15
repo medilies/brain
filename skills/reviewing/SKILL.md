@@ -44,7 +44,8 @@ The grade sets how many subagents run, and on which model.
 
 Explorers run on haiku and reviewers on sonnet, as their agent files set; only deep's refuter is spawned with `model: opus`. You are the session's model.
 
-- A diff under 300 changed lines drops `normal` to `fast`. `deep` always runs in full.
+- A diff under 300 changed lines drops `normal` to `fast`.
+- A delta under 300 changed lines drops `deep` to `normal`, and no further. `deep` on the full diff always runs in full.
 - A project review runs at `normal` or `deep`; `fast` becomes `normal`.
 
 ## Process
@@ -78,9 +79,9 @@ Explorers run on haiku and reviewers on sonnet, as their agent files set; only d
 
    Until the reviewers report, read no source or diff content yourself: steps 1-4 run on tool output, signature lines and the explorers' replies.
 
-5. **Verify.** Check every finding against the code, batching the reads for all findings into as few calls as possible. Check the `needs:` claims as the grade says: yourself in fast, else in one batch to the grade's `impact-explorer` subagents, then judge each finding on the evidence they return. Drop any Correctness finding without a concrete triggering input. Keep a design finding when it names the concept that can go or move and what replaces it; don't refute design findings. Merge duplicates. Drop a finding the record already holds as `dropped`, `settled`, `accepted` or a known bug, unless the code changed since in a way that reopens it: then keep it, citing the entry's id. Use the impact map to check for consumers the reviewers missed.
+5. **Verify.** Check every finding against the code, batching the reads for all findings into as few calls as possible. Check the `needs:` claims as the grade says: yourself in fast, else in one batch to the grade's `impact-explorer` subagents, then judge each finding on the evidence they return. Drop any Correctness finding without a concrete triggering input; in deep, the refuter sees it first (see Refute). Keep a design finding when it names the concept that can go or move and what replaces it; don't refute design findings. Merge duplicates. Drop a finding the record already holds as `dropped`, `settled`, `accepted` or a known bug, unless the code changed since in a way that reopens it: then keep it, citing the entry's id. Use the impact map to check for consumers the reviewers missed.
 
-   **Refute.** Take the Correctness and Tests findings the grade names. In fast, try to break each one yourself: find the guard that prevents it, or reproduce it under the reviewers' resource limits. Otherwise, spawn one `code-reviewer` (in deep with `model: opus`) with focus "refute", the full diff path, your scratchpad path and those findings as the reviewers wrote them, without your verdicts. Keep a finding that is reproduced, drop one refuted with quoted code, and judge the rest yourself. Skip this when no such finding remains.
+   **Refute.** Take the Correctness and Tests findings the grade names. In fast, try to break each one yourself: find the guard that prevents it, or reproduce it under the reviewers' resource limits. Otherwise, spawn one `code-reviewer` (in deep with `model: opus`) with focus "refute", the full diff path, your scratchpad path and those findings as the reviewers wrote them, without your verdicts. In deep, the refuter gets every Correctness and Tests finding the record check left, including the ones you would drop for lacking a trigger or a real producer, before you drop any of them. Give it the facts you gathered (fact-check reports, data you queried) but not your verdicts, so it can find the producer you missed as well as the guard. Keep a finding that is reproduced, drop one refuted with quoted code, and judge the rest yourself, weighing its answer with your evidence. Skip this when no such finding remains.
 
 6. **Report.** Findings sorted by checklist priority, each with file:line, the criterion it violates, what goes wrong, and a suggested fix. Then the findings tagged `settled`, under "Settled: confirm these still hold". Pre-existing problems separately, briefly. End with a one-line verdict: ship / ship after fixes / needs rework.
 
