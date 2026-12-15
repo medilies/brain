@@ -2,7 +2,7 @@
 
 My Brain: the skills my agents work with, and the projects that use them. [nerve](https://github.com/medilies/nerve) carries each project what it lists, and nothing else. Words used here are defined in [GLOSSARY.md](GLOSSARY.md) and in [nerve's glossary](https://github.com/medilies/nerve/blob/main/GLOSSARY.md).
 
-- `brain.json`: third-party skills pinned to a commit, common settings, and the projects with what each one gets.
+- `brain.json`: third-party skills pinned to a commit, user settings, and the projects with what each one gets.
 - `skills/<name>/`: own skills: processes, `start-project`, and a stack skill per stack (`go-stack`, …).
 
 How each of these reaches a project, and every command: [nerve's README](https://github.com/medilies/nerve#readme).

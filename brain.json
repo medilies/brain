@@ -35,7 +35,7 @@
       "command": "{{brain}}/hooks/didata-session-title.sh"
     }
   },
-  "common": {
+  "user": {
     "settings": {
       "attribution": false,
       "disableBundledSkills": true,
