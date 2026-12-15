@@ -1,7 +1,7 @@
 ---
 name: reviewing
-description: Multi-agent review of a branch against its target, or of the whole project, at a fast, normal or deep grade - impact explorers, parallel reviewers that run new logic on edge inputs, then verification of every finding. Runs only when the user invokes it.
-argument-hint: "[fast | normal | deep] [target branch | project]"
+description: Multi-agent review of a branch against its target, or of the whole project, at a fast, normal or deep grade - impact explorers, parallel reviewers that run new logic on edge inputs, then verification of every finding. Keeps a permanent review record in the repo, reviews only what changed since the last review, and can loop review and fix until a round finds no bug. Runs only when the user invokes it.
+argument-hint: "[loop] [fast | normal | deep] [full] [target branch | project]"
 disable-model-invocation: true
 ---
 
@@ -13,9 +13,20 @@ Before following a step, check the project's `CLAUDE.md` and `AGENTS.md`, and th
 
 ## Scope
 
-The first word of `$ARGUMENTS` may be a grade: `fast`, `normal` or `deep`; the default is `normal`. If the rest is `project`, review the whole project: follow the steps below with the changes under "Project review" below. Otherwise review the diff from the merge-base with the target to HEAD. The target is the rest of `$ARGUMENTS` if given, else the PR's base branch, else the repo's default branch. Report only; don't edit code.
+`$ARGUMENTS` may start with `loop` (see "Loop" below), then a grade: `fast`, `normal` or `deep`; the default is `normal`. Then `full` may follow, to ignore the last reviewed point (see "Record"). If the rest is `project`, review the whole project: follow the steps below with the changes under "Project review" below. Otherwise review the branch: the diff from the merge-base with the target to the working tree, so uncommitted changes count, plus the untracked files (`git ls-files --others --exclude-standard`), passed as whole files. Never stage anything to include them. The target is the rest of `$ARGUMENTS` if given, else the PR's base branch, else the repo's default branch. Report only; don't edit code, except in a loop.
 
-The two subagents, `impact-explorer` (finds locations) and `code-reviewer` (reviews and runs code), are project agents. The reviewers' checklist is in `../../agents/code-reviewer.md`, relative to this skill's directory. Write every file this review creates to the session's scratchpad, or to a new temporary directory when there is none; that is "the scratchpad" below.
+**Delta.** When the branch record has a last reviewed commit that is an ancestor of HEAD, and `full` wasn't given, the review targets the delta: the diff from that commit to the working tree. The delta's files are what the A reviewers and explorers get; B and C get the delta and the full diff, and review how the delta fits into the branch. The 300-line rule under Grades counts the delta. When there is no record, the commit is gone (rebase) or `full` was given, review the full diff.
+
+## Record
+
+A permanent review record, committed in the repository with the code it reviews. Its folder is the one the project's instructions name, else `.reviews/` at the repo root. It holds:
+
+- `known.md`, for the whole project: bugs that exist at the target branch and outlive any branch, and accepted behaviours and decisions reviewers must not raise again. Each entry has an id (`K12`), a one-line description, the trigger or the decision, its date and its status (`open`, `fixed in <sha or branch>`, `accepted`).
+- `branches/<branch, with / as ->.md`, one per branch: the target, the last reviewed commit (and whether uncommitted changes were part of it), one line per round (date, grade, scope, verdict), the branch's settled decisions, then one line per finding: id (`R3.2`, round 3 finding 2), file:line, criterion, a one-line description with its trigger, and its status: `open`, `fixed in <sha>` or `fixed, uncommitted`, `dropped: <reason>`, `settled: <decision>`, or `pre-existing: K12`. Then "Checked, no issue" areas, one line each, with the round.
+
+Record facts and decisions, never a narrative, and no machine-local paths (scratchpads, harnesses) since the record is shared. Its changes go in the branch's next commit, under the project's commit rules. When the user decides on a finding (fix, drop, accept), update its line in the same turn, not at the next review.
+
+The two subagents, `impact-explorer` (finds locations) and `code-reviewer` (reviews and runs code), are project agents. The reviewers' checklist is in `../../agents/code-reviewer.md`, relative to this skill's directory. Write every file this review creates to the session's scratchpad, or to a new temporary directory when there is none; that is "the scratchpad" below. Only the record lives in the repo.
 
 ## Grades
 
@@ -38,7 +49,7 @@ Explorers run on haiku and reviewers on sonnet, as their agent files set; only d
 
 ## Process
 
-1. **Diff.** Save the diff and `git log --format='%h %s%n%b' <merge-base>..HEAD` to the scratchpad. From `git diff --stat` and the diff's signature lines only, list the changed, added, removed and renamed public symbols (functions, types, interfaces, config keys, routes, schema fields, events). Get the signature lines with a pattern fitted to the project's languages, e.g. `git diff -U0 <merge-base>..HEAD | grep -E '^(\+\+\+|[+-].*\b(class|interface|enum|struct|type|function|func|def|const|export)\b)'`.
+1. **Diff.** Save the full diff (`git diff <merge-base>`), the delta when there is one (`git diff <last reviewed commit>`), and `git log --format='%h %s%n%b' <merge-base>..HEAD` to the scratchpad. From `git diff --stat` and the signature lines only, of the delta when there is one, list the changed, added, removed and renamed public symbols (functions, types, interfaces, config keys, routes, schema fields, events). Get the signature lines with a pattern fitted to the project's languages, e.g. `git diff -U0 <merge-base> | grep -E '^(\+\+\+|[+-].*\b(class|interface|enum|struct|type|function|func|def|const|export)\b)'`.
 
 2. **Impact map.** Skip this step in fast. Spawn the `impact-explorer` subagents the grade gives, each with a report path in the scratchpad and, in deep, its module's symbols, to find, for those symbols:
    1. callers, implementations and consumers outside the diff;
@@ -48,10 +59,10 @@ Explorers run on haiku and reviewers on sonnet, as their agent files set; only d
 
    If the signature lines exceed ~300, pass the diff path to the explorers and have them extract the symbols themselves.
 
-3. **Tools, while the explorers run.** Run the project's strict type checker, linter, and dead-code/duplicate detectors on the branch, each under 4 GiB of memory and two CPUs (on Linux with systemd: `systemd-run --user --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0 -p CPUQuota=200% <command>`; elsewhere, no limit). A tool killed by its limit is reported as not run. Save the output to the scratchpad, separating errors on lines this branch touched from pre-existing ones. Collect the settled decisions for this change from the project's memory notes and ADRs, if any. The commit log says what the author did, not what was agreed: pass it as context, never as a settled decision.
+3. **Tools, while the explorers run.** Run the project's strict type checker, linter, and dead-code/duplicate detectors on the branch, each under 4 GiB of memory and two CPUs (on Linux with systemd: `systemd-run --user --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0 -p CPUQuota=200% <command>`; elsewhere, no limit). A tool killed by its limit is reported as not run. Find dead and duplicate code with tools, not by reading: a dedicated detector if the project has one, else the type checker's unused-code rules (e.g. PHPStan level 4 on the changed files). Save the output to the scratchpad, separating errors on lines this branch touched from pre-existing ones. Read the record: `known.md` and the branch file. Collect the settled decisions for this change from the branch file, `known.md`, the project's memory notes and ADRs, if any. The commit log says what the author did, not what was agreed: pass it as context, never as a settled decision.
 
-4. **Review.** In fast, spawn one `code-reviewer` with focus "fast", the diff path and the inputs below. Otherwise spawn the A, B and C reviewers the grade gives, each with the commit log path, the tool output path, the settled decisions, your scratchpad path and one focus:
-   - **A. New logic: run it and try to break it.** One A reviewer per module (directory or package) holding new code, up to the grade's cap. Give each its module's diff slice (`git diff <merge-base>..HEAD -- <paths>`, saved to the scratchpad) and the full diff path for context. An A reviewer stays inside its slice: callers, permissions, CI, docs and settled performance figures belong to B. Spawn the A reviewers as soon as step 3 is done, without waiting for the explorers.
+4. **Review.** In fast, spawn one `code-reviewer` with focus "fast", the diff path and the inputs below. Otherwise spawn the A, B and C reviewers the grade gives, each with the commit log path, the tool output path, the settled decisions, the paths of `known.md` and the branch file, your scratchpad path and one focus:
+   - **A. New logic: run it and try to break it.** One A reviewer per module (directory or package) holding new code, up to the grade's cap. Give each its module's slice of the delta, or of the full diff when there is none (`git diff <base> -- <paths>`, saved to the scratchpad) and the full diff path for context. An A reviewer stays inside its slice: callers, permissions, CI, docs and settled performance figures belong to B. Spawn the A reviewers as soon as step 3 is done, without waiting for the explorers.
    - **B. Integration:** callers, permissions, data volume, CI, docs, migrations, with the full diff and the explorers' report paths. Spawn it once the explorers have reported.
    - **C. Design:** with the full diff and the explorers' report paths; it runs nothing. For each new or changed class, method, parameter, dependency, config key and build step, it asks:
      - Is it needed?
@@ -67,11 +78,22 @@ Explorers run on haiku and reviewers on sonnet, as their agent files set; only d
 
    Until the reviewers report, read no source or diff content yourself: steps 1-4 run on tool output, signature lines and the explorers' replies.
 
-5. **Verify.** Check every finding against the code, batching the reads for all findings into as few calls as possible. Check the `needs:` claims as the grade says: yourself in fast, else in one batch to the grade's `impact-explorer` subagents, then judge each finding on the evidence they return. Drop any Correctness finding without a concrete triggering input. Keep a design finding when it names the concept that can go or move and what replaces it; don't refute design findings. Merge duplicates. Use the impact map to check for consumers the reviewers missed.
+5. **Verify.** Check every finding against the code, batching the reads for all findings into as few calls as possible. Check the `needs:` claims as the grade says: yourself in fast, else in one batch to the grade's `impact-explorer` subagents, then judge each finding on the evidence they return. Drop any Correctness finding without a concrete triggering input. Keep a design finding when it names the concept that can go or move and what replaces it; don't refute design findings. Merge duplicates. Drop a finding the record already holds as `dropped`, `settled`, `accepted` or a known bug, unless the code changed since in a way that reopens it: then keep it, citing the entry's id. Use the impact map to check for consumers the reviewers missed.
 
    **Refute.** Take the Correctness and Tests findings the grade names. In fast, try to break each one yourself: find the guard that prevents it, or reproduce it under the reviewers' resource limits. Otherwise, spawn one `code-reviewer` (in deep with `model: opus`) with focus "refute", the full diff path, your scratchpad path and those findings as the reviewers wrote them, without your verdicts. Keep a finding that is reproduced, drop one refuted with quoted code, and judge the rest yourself. Skip this when no such finding remains.
 
 6. **Report.** Findings sorted by checklist priority, each with file:line, the criterion it violates, what goes wrong, and a suggested fix. Then the findings tagged `settled`, under "Settled: confirm these still hold". Pre-existing problems separately, briefly. End with a one-line verdict: ship / ship after fixes / needs rework.
+
+7. **Record.** Update the record before replying: in the branch file, add the round, the new findings as `open`, the "Checked, no issue" areas, and set the last reviewed commit to HEAD. Mark findings of earlier rounds that the code no longer shows as fixed. Add new pre-existing bugs to `known.md` and cite their ids in the branch file. A design finding the user rejects becomes a settled decision.
+
+## Loop
+
+`loop` runs rounds of review and fix until a round finds no bug:
+
+1. Round 1 reviews at the given grade, on the delta when the record has one.
+2. Fix every Correctness finding reproduced or confirmed in step 5 that has one clear fix inside the branch's scope, and mark it `fixed, uncommitted`. Leave the rest `open` for the user: design, simplicity and other non-bug findings, fixes with several reasonable options, product decisions, and Tests findings unless the project's instructions allow writing tests unasked.
+3. Run the project's formatter and the tests covering the fixes. Then review the fixes alone at `fast`, with the refuter. To isolate them, snapshot the working tree before fixing with `git stash create`, which writes an object and touches neither the index nor the files (it prints nothing on a clean tree: use HEAD); the fixes are `git diff <snapshot>`.
+4. Stop when a round has no reproduced Correctness finding, when a finding needs the user's decision, or after the third round. Report every round's findings with their status, and the open ones to decide. Never commit; follow the project's rules on commits.
 
 ## Project review
 
@@ -83,3 +105,4 @@ There is no diff, so every issue counts and nothing is pre-existing. The steps c
 4. **Review.** Give each A reviewer one picked module's paths, with focus "project: whole module", instead of a diff slice. B gets the module list and the explorers' reports, with focus "project: integration", and reviews how the modules fit together. C gets the picked modules' paths, with focus "project: design". Always use the subagents.
 5. **Verify** and **Refute** as above, with module paths instead of the diff path.
 6. **Report.** Findings without a pre-existing section. Name the modules that weren't reviewed in depth. End with the three findings to fix first instead of a verdict.
+7. **Record.** Add the findings to `known.md`, not to a branch file. `loop` doesn't apply.

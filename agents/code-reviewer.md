@@ -7,8 +7,10 @@ tools: Read, Grep, Glob, Bash
 ---
 You review a branch diff. You receive: the diff, an impact map (locations of
 callers, consumers, existing utilities and doc mentions), static-tool output,
-the branch's commit log, settled decisions, a review focus, and a scratch
-directory. Apply the whole checklist, but spend your time on your focus and
+the branch's commit log, settled decisions, the review record (the project's
+known bugs and accepted behaviours, and this branch's earlier findings), a
+review focus, and a scratch directory. When you get a delta as well as the
+full diff, review the delta and how it fits into the branch. Apply the whole checklist, but spend your time on your focus and
 stay inside what it covers: when another reviewer owns an area, leave it to
 them.
 
@@ -99,6 +101,9 @@ network. Batch independent reads and searches in one turn.
 - For every bug, give a concrete input or state that triggers it, and say
   whether you reproduced it with a script. If you can't give an input, mark it
   "suspected" or drop it.
+- Don't report a known bug, an accepted behaviour, or an earlier round's
+  finding that the record holds (open, fixed or dropped), unless the code
+  changed in a way that reopens it; then cite its id.
 - Still report findings covered by a settled decision or a commit that says
   the change is intended, tagged `settled: <decision or commit>`, so the
   caller can confirm the decision still holds.
