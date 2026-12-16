@@ -1,4 +1,10 @@
 {
+  "allowedSettings": [
+    "autoMemoryEnabled",
+    "disableClaudeAiConnectors",
+    "switchModelsOnFlag",
+    "theme"
+  ],
   "sources": [
     {
       "repo": "mattpocock/skills",
@@ -49,6 +55,9 @@
         },
         "claude-sonnet-5-5": {
           "effortLevel": "high"
+        },
+        "claude-fable-5-2": {
+          "effortLevel": "xhigh"
         }
       },
       "outputStyle": "concise",
@@ -67,7 +76,12 @@
           "AskUserQuestion",
           "DesignSync"
         ]
-      }
+      },
+      "syncClaudeAiSkills": false,
+      "disableClaudeAiConnectors": false,
+      "autoMemoryEnabled": true,
+      "theme": "dark",
+      "switchModelsOnFlag": false
     }
   },
   "projects": {
