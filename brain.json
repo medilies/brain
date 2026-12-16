@@ -85,7 +85,31 @@
     }
   },
   "projects": {
-    "back": {
+    "medilies/nerve": {
+      "skills": [
+        "grill-with-docs",
+        "domain-modeling",
+        "grilling",
+        "reviewing"
+      ],
+      "agents": [
+        "code-reviewer",
+        "impact-explorer"
+      ]
+    },
+    "medilies/trip": {
+      "skills": [
+        "reviewing"
+      ],
+      "agents": [
+        "code-reviewer",
+        "impact-explorer"
+      ],
+      "plugins": [
+        "playwright@claude-plugins-official"
+      ]
+    },
+    "riadgacem/didata": {
       "skills": [
         "domain-modeling",
         "grill-with-docs",
@@ -102,30 +126,6 @@
       ],
       "hooks": [
         "didata-session-title"
-      ]
-    },
-    "nerve": {
-      "skills": [
-        "grill-with-docs",
-        "domain-modeling",
-        "grilling",
-        "reviewing"
-      ],
-      "agents": [
-        "code-reviewer",
-        "impact-explorer"
-      ]
-    },
-    "trip": {
-      "skills": [
-        "reviewing"
-      ],
-      "agents": [
-        "code-reviewer",
-        "impact-explorer"
-      ],
-      "plugins": [
-        "playwright@claude-plugins-official"
       ]
     }
   }
