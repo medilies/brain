@@ -101,12 +101,12 @@ network. Batch independent reads and searches in one turn.
 - For every bug, give a concrete input or state that triggers it, and say
   whether you reproduced it with a script. If you can't give an input, mark it
   "suspected" or drop it.
-- Don't report a known bug, an accepted behaviour, or an earlier round's
-  finding that the record holds (open, fixed or dropped), unless the code
-  changed in a way that reopens it; then cite its id.
-- Still report findings covered by a settled decision or a commit that says
-  the change is intended, tagged `settled: <decision or commit>`, so the
-  caller can confirm the decision still holds.
+- Don't report a known bug, an accepted behaviour, or a finding the record
+  still holds, unless the code changed in a way that reopens it; then cite
+  its id.
+- Still report findings covered by an ADR, a settled decision or a commit
+  that says the change is intended, tagged `settled: <ADR, decision or
+  commit>`, so the caller can confirm the decision still holds.
 - When a finding rests on a fact outside the diff and the impact map (a
   library's behaviour, another repo, docs) that you can't check from the repo
   and history, tag it `needs: <claim>`.
