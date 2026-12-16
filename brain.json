@@ -44,20 +44,22 @@
   "user": {
     "settings": {
       "attribution": false,
+      "autoMemoryEnabled": true,
       "disableBundledSkills": true,
+      "disableClaudeAiConnectors": false,
       "disableWorkflows": true,
       "effortLevel": "high",
       "enableArtifact": false,
       "model": "opus",
       "modelSettings": {
+        "claude-fable-5-2": {
+          "effortLevel": "xhigh"
+        },
         "claude-opus-5-5": {
           "effortLevel": "high"
         },
         "claude-sonnet-5-5": {
           "effortLevel": "high"
-        },
-        "claude-fable-5-2": {
-          "effortLevel": "xhigh"
         }
       },
       "outputStyle": "concise",
@@ -77,11 +79,9 @@
           "DesignSync"
         ]
       },
+      "switchModelsOnFlag": false,
       "syncClaudeAiSkills": false,
-      "disableClaudeAiConnectors": false,
-      "autoMemoryEnabled": true,
-      "theme": "dark",
-      "switchModelsOnFlag": false
+      "theme": "dark"
     }
   },
   "projects": {
@@ -99,6 +99,9 @@
       "agents": [
         "code-reviewer",
         "impact-explorer"
+      ],
+      "hooks": [
+        "didata-session-title"
       ]
     },
     "nerve": {
