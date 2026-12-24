@@ -43,11 +43,7 @@
   },
   "user": {
     "settings": {
-      "attribution": {
-        "commit": "",
-        "pr": "",
-        "sessionUrl": false
-      },
+      "attribution": false,
       "autoMemoryEnabled": true,
       "disableBundledSkills": true,
       "disableClaudeAiConnectors": false,
