@@ -46,7 +46,7 @@
       "attribution": false,
       "autoMemoryEnabled": true,
       "disableBundledSkills": true,
-      "disableClaudeAiConnectors": false,
+      "disableClaudeAiConnectors": true,
       "disableWorkflows": true,
       "effortLevel": "high",
       "enableArtifact": false,
