@@ -88,6 +88,7 @@
     }
   },
   "projects": {
+    "medilies/me": {},
     "medilies/nerve": {
       "skills": [
         "grill-with-docs",
