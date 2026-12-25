@@ -79,7 +79,8 @@
           "ReportFindings",
           "ScheduleWakeup",
           "AskUserQuestion",
-          "DesignSync"
+          "DesignSync",
+          "mcp__claude-artifacts"
         ]
       },
       "switchModelsOnFlag": false,
