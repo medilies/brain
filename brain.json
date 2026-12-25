@@ -69,7 +69,6 @@
       "permissions": {
         "deny": [
           "NotebookEdit",
-          "CronCreate",
           "CronDelete",
           "CronList",
           "EnterPlanMode",
