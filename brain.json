@@ -103,7 +103,10 @@
       "agents": [
         "code-reviewer",
         "impact-explorer"
-      ]
+      ],
+      "settings": {
+        "disableClaudeAiConnectors": true
+      }
     },
     "medilies/trip": {
       "skills": [
