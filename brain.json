@@ -88,7 +88,11 @@
     }
   },
   "projects": {
-    "medilies/me": {},
+    "medilies/me": {
+      "settings": {
+        "disableClaudeAiConnectors": true
+      }
+    },
     "medilies/nerve": {
       "skills": [
         "grill-with-docs",
