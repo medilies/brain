@@ -118,7 +118,10 @@
       ],
       "plugins": [
         "playwright@claude-plugins-official"
-      ]
+      ],
+      "settings": {
+        "disableClaudeAiConnectors": true
+      }
     },
     "riadgacem/didata": {
       "skills": [
