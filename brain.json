@@ -130,7 +130,10 @@
       ],
       "hooks": [
         "didata-session-title"
-      ]
+      ],
+      "settings": {
+        "disableClaudeAiConnectors": false
+      }
     }
   }
 }
