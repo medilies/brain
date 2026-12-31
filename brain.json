@@ -89,7 +89,7 @@
   "projects": {
     "medilies/me": {
       "settings": {
-        "disableClaudeAiConnectors": true
+        "disableClaudeAiConnectors": false
       }
     },
     "medilies/nerve": {
